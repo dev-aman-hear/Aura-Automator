@@ -1,0 +1,73 @@
+{
+  "version": "1.0.0",
+  "exportedAt": "2026-12-24T09:46:00.000Z",
+  "tasks": [
+    {
+      "id": "task_tg_chku_bot",
+      "name": "Telegram CHKU Coins Bot (69 Math Quiz)",
+      "url": "https://web.telegram.org/a/#8495591641",
+      "enabled": true,
+      "createdAt": 1798105560000,
+      "updatedAt": 1798105560000,
+      "loopTask": false,
+      "loopInterval": 0,
+      "variables": {
+        "BotUrl": "https://web.telegram.org/a/#8495591641",
+        "MiniAppOrigin": "https://cheeeeku-x-other.vercel.app/",
+        "TotalQuestions": "69",
+        "QuestionTimeoutMs": "10000"
+      },
+      "steps": [
+        {
+          "id": "step_1_nav_tg_bot",
+          "type": "navigate",
+          "url": "{BotUrl}",
+          "description": "Open Telegram WebA directly to @CHKUEarnBot"
+        },
+        {
+          "id": "step_2_wait_load",
+          "type": "wait_page_load",
+          "timeout": 15000,
+          "description": "Wait for Telegram WebA chat to finish loading"
+        },
+        {
+          "id": "step_3_wait_mini_app",
+          "type": "wait_text",
+          "text": "Progress",
+          "timeout": 30000,
+          "description": "Wait for CHKU Coins Bot Mini App WebView (Progress 0/69) to open"
+        },
+        {
+          "id": "step_4_check_ready",
+          "type": "if_condition",
+          "conditionType": "text_contains",
+          "text": "Start Task",
+          "thenAction": "continue",
+          "elseAction": "continue",
+          "description": "Check if the quiz is on the Start Task screen"
+        },
+        {
+          "id": "step_5_wait_done",
+          "type": "wait_text",
+          "text": "69/69",
+          "timeout": 600000,
+          "description": "Wait until all 69 math questions are solved (run configs/chku-math-auto.user.js alongside for automatic answering)"
+        }
+      ]
+    }
+  ],
+  "variables": {
+    "BotUrl": "https://web.telegram.org/a/#8495591641",
+    "MiniAppOrigin": "https://cheeeeku-x-other.vercel.app/",
+    "TotalQuestions": "69",
+    "QuestionTimeoutMs": "10000"
+  },
+  "settings": {
+    "retries": 3,
+    "retryDelay": 1000,
+    "theme": "dark",
+    "autoScroll": true,
+    "passwordWarning": true,
+    "stepTimeout": 10000
+  }
+}

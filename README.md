@@ -72,6 +72,12 @@
 - Click **📥 Export Backup (JSON)** to save `webtask-backup.json`.
 - Click **📤 Import Backup (JSON)** to restore tasks from file.
 
+### 6. Prebuilt Configs
+Import any prebuilt JSON config via **Settings & Backup → Import Backup (JSON)**:
+- `zefame_instagram_views_config.json` — Zefame Instagram Views loop workflow.
+- `tg_chku_bot_config.json` — Telegram `@CHKUEarnBot` (`web.telegram.org/a/#8495591641`) Mini App workflow config.
+  - Companion auto-solver userscript: `configs/chku-math-auto.user.js` (targets `https://cheeeeku-x-other.vercel.app/*`, includes safe arithmetic evaluation, `AUTO` / `MANUAL` start toggle, and `69/69` completion stop).
+
 ---
 
 ## 🧪 Local Testing Laboratory
