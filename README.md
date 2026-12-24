@@ -1,6 +1,6 @@
-# ⚡ Aura Automator (Chrome & Edge Extension)
+# ⚡ Aura Automator v1.2.0 (Chrome & Edge Extension)
 
-> A polished, production-quality **Manifest V3** browser extension that allows users to create, record, edit, and execute website task automations with a modern desktop UI, visual element picker, variable system, and reliable DOM automation engine.
+> A polished, production-quality **Manifest V3** browser extension that allows users to create, record, edit, and execute website task automations with a modern desktop UI, visual element picker, variable system, built-in solvers, and reliable DOM automation engine.
 
 ---
 
@@ -73,10 +73,10 @@
 - Click **📤 Import Backup (JSON)** to restore tasks from file.
 
 ### 6. Prebuilt Configs & Built-in Solvers
-Import any prebuilt JSON config via **Settings & Backup → Import Backup (JSON)**:
-- `zefame_instagram_views_config.json` — Zefame Instagram Views loop workflow.
-- `tg_chku_bot_config.json` — Telegram `@CHKUEarnBot` (`web.telegram.org/a/#8495591641`) Mini App workflow config.
-  - **Built right into the extension (no Tampermonkey needed):** `src/content/chku-math-solver.js` auto-injects into the `https://cheeeeku-x-other.vercel.app/*` Mini App iframe (`all_frames: true`), evaluates arithmetic safely, persists `ON/OFF` and `AUTO/MANUAL` settings in `chrome.storage.local`, and stops at `69/69`.
+- **Quick Run Popup (Built-in, zero setup):** Open the Aura Automator popup, select **`⚡ CHKU Coins Bot — Math Solver (Built-in)`** from the **Quick Run Task** dropdown, and click **Run Task**. It enables the solver, opens `https://web.telegram.org/a/#8495591641`, and auto-injects `src/content/chku-math-solver.js` into the `https://cheeeeku-x-other.vercel.app/*` Mini App iframe (`all_frames: true`) — no Tampermonkey needed. Includes `ON/OFF` and `AUTO/MANUAL` pills persisted in `chrome.storage.local` and stops automatically at `69/69`.
+- **Importable JSON Configs** (via **Settings & Backup → Import Backup (JSON)**):
+  - `zefame_instagram_views_config.json` — Zefame Instagram Views loop workflow.
+  - `tg_chku_bot_config.json` — Telegram `@CHKUEarnBot` workflow config.
 
 ---
 
