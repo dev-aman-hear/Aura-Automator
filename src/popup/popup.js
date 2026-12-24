@@ -27,21 +27,21 @@ document.addEventListener('DOMContentLoaded', async () => {
   const store = typeof AuraStorage !== 'undefined' ? AuraStorage : window.AuraStorage;
   const msg = typeof Messaging !== 'undefined' ? Messaging : window.Messaging;
 
+  const BUILTIN_CHKU_ID = '__builtin_chku_math_solver__';
+  const CHKU_BOT_URL = 'https://web.telegram.org/a/#8495591641';
+
   // Load Tasks into Dropdown
   async function loadTasks() {
     const tasks = await store.getTasks();
     taskSelect.innerHTML = '<option value="" disabled selected>Select a task to execute...</option>';
 
-    const enabledTasks = tasks.filter(t => t.enabled !== false);
-    if (enabledTasks.length === 0) {
-      const opt = document.createElement('option');
-      opt.disabled = true;
-      opt.textContent = 'No tasks created yet';
-      taskSelect.appendChild(opt);
-      runTaskBtn.disabled = true;
-      return;
-    }
+    // Built-in CHKU Math Solver (always available, no import needed)
+    const chkuOpt = document.createElement('option');
+    chkuOpt.value = BUILTIN_CHKU_ID;
+    chkuOpt.textContent = '⚡ CHKU Coins Bot — Math Solver (Built-in)';
+    taskSelect.appendChild(chkuOpt);
 
+    const enabledTasks = tasks.filter(t => t.enabled !== false);
     enabledTasks.forEach(task => {
       const opt = document.createElement('option');
       opt.value = task.id;
@@ -138,6 +138,23 @@ document.addEventListener('DOMContentLoaded', async () => {
   runTaskBtn.addEventListener('click', async () => {
     const taskId = taskSelect.value;
     if (!taskId) return;
+
+    if (taskId === BUILTIN_CHKU_ID) {
+      runTaskBtn.disabled = true;
+      runTaskBtn.textContent = 'Opening Bot...';
+      try {
+        await chrome.storage.local.set({ auraChkuEnabled: true, auraChkuAutoStart: true });
+      } catch (_) {}
+      chrome.tabs.query({ url: 'https://web.telegram.org/a/*' }, (tabs) => {
+        if (tabs && tabs.length > 0) {
+          chrome.tabs.update(tabs[0].id, { url: CHKU_BOT_URL, active: true });
+        } else {
+          chrome.tabs.create({ url: CHKU_BOT_URL, active: true });
+        }
+        window.close();
+      });
+      return;
+    }
 
     runTaskBtn.disabled = true;
     runTaskBtn.textContent = 'Starting...';
