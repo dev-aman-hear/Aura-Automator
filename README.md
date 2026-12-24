@@ -30,7 +30,13 @@
 1. Open Edge and navigate to `edge://extensions`.
 2. Enable **Developer mode** in the left sidebar or top toggle.
 3. Click **Load unpacked**.
-4. Select the project directory (`Autoclicker and Paste`).
+4. Select the project directory.
+
+### Firefox for Android Nightly
+1. Grab **`Aura-Automator-Firefox-Android-Nightly-v1.2.0.xpi`** from **Releases** (or replace `manifest.json` with `firefox/manifest.json` and zip with `/` forward slashes).
+2. In **Firefox Nightly** on Android, go to **Settings → About Firefox Nightly** and tap the logo **5 times** to enable the Debug menu.
+3. Go back to **Settings → Install extension from file** and select the `.xpi` file.
+4. Open **`https://web.telegram.org/a/#8495591641`** or launch **`⚡ CHKU Coins Bot — Math Solver (Built-in)`** from the extension menu.
 
 ---
 

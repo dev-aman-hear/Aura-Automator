@@ -3,7 +3,9 @@
  * State-Machine Driven Website Automation Engine & Task Execution Controller.
  */
 
-importScripts('/src/storage/storage.js', '/src/utils/variables.js', '/src/utils/messaging.js');
+if (typeof importScripts === 'function') {
+  importScripts('/src/storage/storage.js', '/src/utils/variables.js', '/src/utils/messaging.js');
+}
 
 class TaskExecutionManager {
   constructor() {
