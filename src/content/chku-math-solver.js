@@ -215,6 +215,11 @@
     }
 
     function getProgress() {
+      const exact = document.getElementById('taskProgressText');
+      if (exact) {
+        const m = (exact.textContent || '').trim().match(/^(\d+)\s*\/\s*(\d+)$/);
+        if (m) return { done: Number(m[1]), total: Number(m[2]) };
+      }
       const els = document.querySelectorAll('div, span, p');
       for (const el of els) {
         if (panel.contains(el) || el.children.length > 0 || !isVisible(el)) continue;
@@ -225,6 +230,11 @@
     }
 
     function getQuestionNumber() {
+      const exact = document.getElementById('questionNumber');
+      if (exact) {
+        const m = (exact.textContent || '').trim().match(/(\d+)/);
+        if (m) return m[1];
+      }
       const els = document.querySelectorAll('div, span, p, h1, h2, h3, h4, label');
       for (const el of els) {
         if (panel.contains(el) || el.children.length > 0 || !isVisible(el)) continue;
@@ -235,6 +245,16 @@
     }
 
     function findQuestion() {
+      const exact = document.getElementById('questionText');
+      if (exact && isVisible(exact)) {
+        const raw = (exact.textContent || '').trim();
+        const exprPattern = /^[(\d\s+\-*/×✕✖÷−–—%^.)xX]+=\s*\??$/;
+        if (raw && exprPattern.test(raw)) {
+          const expr = normalizeExpr(raw);
+          if (/[+\-*/%^]/.test(expr)) return { raw, expr, el: exact };
+        }
+      }
+
       const els = document.querySelectorAll('div, span, p, h1, h2, h3, h4, strong, b');
       const exprPattern = /^[(\d\s+\-*/×✕✖÷−–—%^.)xX]+=\s*\??$/;
 
@@ -253,6 +273,14 @@
     }
 
     function findAnswerElement(answer, questionEl) {
+      // 1. Exact Mini App answer buttons (#optionsGrid .option-btn)
+      const exactBtns = document.querySelectorAll('#optionsGrid .option-btn');
+      for (const btn of exactBtns) {
+        if (btn.disabled || !isVisible(btn)) continue;
+        if (isNumericMatch(btn.textContent, answer)) return btn;
+      }
+
+      // 2. Generic button fallback
       const buttons = document.querySelectorAll('button, [role="button"]');
       for (const btn of buttons) {
         if (panel.contains(btn) || !isVisible(btn) || btn.disabled) continue;
@@ -281,6 +309,10 @@
     }
 
     function findStartTaskButton() {
+      const exact = document.getElementById('taskStartBtn');
+      if (exact && !exact.disabled && isVisible(exact) && /start\s*task/i.test(exact.textContent || '')) {
+        return exact;
+      }
       const els = document.querySelectorAll('button, [role="button"], div, span');
       for (const el of els) {
         if (panel.contains(el) || !isVisible(el) || el.children.length > 2) continue;
