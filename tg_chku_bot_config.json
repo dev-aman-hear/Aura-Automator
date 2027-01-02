@@ -13,7 +13,7 @@
       "loopInterval": 0,
       "variables": {
         "BotUrl": "https://web.telegram.org/a/#8495591641",
-        "MiniAppOrigin": "https://cheeeeku-x-other.vercel.app/",
+        "MiniAppOrigin": "https://chkucoin.ffapi.pro/",
         "TotalQuestions": "69",
         "QuestionTimeoutMs": "10000"
       },
@@ -58,7 +58,7 @@
   ],
   "variables": {
     "BotUrl": "https://web.telegram.org/a/#8495591641",
-    "MiniAppOrigin": "https://cheeeeku-x-other.vercel.app/",
+    "MiniAppOrigin": "https://chkucoin.ffapi.pro/",
     "TotalQuestions": "69",
     "QuestionTimeoutMs": "10000"
   },

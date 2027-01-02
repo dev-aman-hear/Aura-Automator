@@ -1,10 +1,10 @@
-# ⚡ Aura Automator v1.2.1
+# ⚡ Aura Automator v1.2.2
 
 Record browser tasks, edit their steps, and run them from the extension popup. Aura Automator includes a visual element picker, reusable variables, JSON backups, and a built-in CHKU math solver.
 
-**[What's new in v1.2.1](https://github.com/dev-aman-hear/Aura-Automator/releases/tag/v1.2.1)**
+## What changed in v1.2.2
 
-The solver now reads the redesigned CHKU quiz's **Question 1 of 45** counter and recognizes expressions such as `66 + 47` without an equals sign. It rechecks the question before clicking and skips a pending click if the question has changed.
+CHKU moved to `chkucoin.ffapi.pro`. This update restores the built-in solver on the new domain. It reads the question counter and answer buttons inside **Math sprint**, checks the question again before clicking, and leaves other games alone.
 
 ---
 
@@ -24,12 +24,14 @@ The solver now reads the redesigned CHKU quiz's **Question 1 of 45** counter and
 
 ## 🚀 Install or update
 
-| Browser | Download |
-| --- | --- |
-| Chrome, Edge, or Brave | [Chromium ZIP](https://github.com/dev-aman-hear/Aura-Automator/releases/download/v1.2.1/Aura-Automator-Chrome-v1.2.1.zip) |
-| Firefox desktop or Firefox Nightly on Android | [Mozilla-signed XPI](https://github.com/dev-aman-hear/Aura-Automator/releases/download/v1.2.1/Aura-Automator-Firefox-Android-Nightly-v1.2.1-signed.xpi) |
+For the new CHKU domain, use **v1.2.2 or later**. The v1.2.1 packages still target the old site.
 
-The [unsigned Firefox ZIP](https://github.com/dev-aman-hear/Aura-Automator/releases/download/v1.2.1/Aura-Automator-Firefox-Android-Nightly-v1.2.1-unsigned.zip) is for development. Use the signed XPI for installation and updates.
+| Browser | What to download |
+| --- | --- |
+| Chrome, Edge, or Brave | [Source ZIP from main](https://github.com/dev-aman-hear/Aura-Automator/archive/refs/heads/main.zip) or the Chrome ZIP from [Releases](https://github.com/dev-aman-hear/Aura-Automator/releases) once available |
+| Firefox desktop or Firefox Nightly on Android | Use the Mozilla-signed v1.2.2 or newer XPI from [Releases](https://github.com/dev-aman-hear/Aura-Automator/releases) once available. The unsigned ZIP is for development. |
+
+If you downloaded the source ZIP, load the extracted **Aura-Automator-main** folder containing both `manifest.json` and `src`. The `firefox` subfolder contains only the alternative manifest.
 
 ### Chrome, Edge, and Brave
 
@@ -91,10 +93,10 @@ Open `about:addons`, click the gear menu, choose **Install Add-on From File**, a
 
 ### 6. Prebuilt Configs & Built-in Solvers
 1. Open the Aura Automator popup and select **⚡ CHKU Coins Bot — Math Solver (Built-in)** under **Quick Run Task**.
-2. Click **Run Task** to open [CHKU Coins Bot in Telegram Web](https://web.telegram.org/a/#8495591641). Open the Mini App and select **Math**.
+2. Click **Run Task** to open [CHKU Coins Bot in Telegram Web](https://web.telegram.org/a/#8495591641). Open the Mini App and select **Math sprint**.
 3. Use **AUTO** to click **Start** automatically or **MANUAL** to start the quiz yourself. **ON/OFF** controls whether the solver answers questions.
 
-The quiz requires 45 consecutive correct answers. Each question has a 10-second timer. A wrong or late answer resets the streak. **Question 45 of 45** is the final question, so check the Mini App for confirmation after the last answer.
+The quiz requires 45 consecutive correct answers. Watch the timer on each question. A wrong or late answer resets the streak. **Question 45 of 45** is the final question, so check the Mini App for confirmation after the last answer.
 
 - **Importable JSON Configs** (via **Settings & Backup → Import Backup (JSON)**):
   - `zefame_instagram_views_config.json` — Zefame Instagram Views loop workflow.
