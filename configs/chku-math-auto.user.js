@@ -1,8 +1,8 @@
 // ==UserScript==
 // @name         CHKU Math Auto-Solver
 // @namespace    https://cheeeeku-x-other.vercel.app/
-// @version      2.0
-// @description  Automatically starts, solves, and clicks all 69 math quiz answers in CHKU Coins Bot Mini App
+// @version      2.1
+// @description  Automatically starts, solves, and clicks all 45 math quiz answers in CHKU Coins Bot Mini App
 // @match        https://cheeeeku-x-other.vercel.app/*
 // @grant        none
 // @run-at       document-idle
@@ -15,10 +15,28 @@
   const POLL_MS = 120;
   const CLICK_DELAY_MS = 180;
   const RETRY_AFTER_MS = 1000;
-  const TOTAL_QUESTIONS = 69;
+  let TOTAL_QUESTIONS = 45;
   const AUTO_START_TASK = /*__AUTO_START__*/true/*__END_AUTO_START__*/;
 
   if (window.__chkuMathCleanup) window.__chkuMathCleanup();
+
+  // Warn immediately if pasted into the outer Telegram Web ("top") frame instead of the Mini App iframe
+  if (location.hostname.includes('web.telegram.org')) {
+    const warn = document.createElement('div');
+    warn.style.cssText = [
+      'position:fixed', 'top:10px', 'left:10px', 'z-index:2147483647',
+      'background:#0a0b0e', 'color:#f5b942', 'padding:8px 14px',
+      'border-radius:999px', 'font:700 12px/1.3 system-ui,sans-serif',
+      'border:1px solid #f5b942', 'box-shadow:0 6px 20px rgba(0,0,0,0.55)',
+      'cursor:pointer'
+    ].join(';');
+    warn.textContent = 'Wrong frame! Switch Console "top" → cheeeeku-x-other.vercel.app & paste again (click to dismiss)';
+    warn.onclick = () => warn.remove();
+    (document.body || document.documentElement).appendChild(warn);
+    console.warn('[CHKU Math] You pasted into the outer web.telegram.org ("top") frame. Switch the DevTools Console context dropdown from "top" to "cheeeeku-x-other.vercel.app" and paste again.');
+    window.__chkuMathCleanup = () => warn.remove();
+    return;
+  }
 
   let enabled = true;
   let autoStart = AUTO_START_TASK;
@@ -113,7 +131,7 @@
   }
 
   function isNumericMatch(text, answer) {
-    const t = (text || '').trim().replace(/,/g, '').replace(/\s+/g, '');
+    const t = (text || '').trim().replace(/[−–—]/g, "-").replace(/,/g, '').replace(/\s+/g, '');
     if (!/^-?\d+(?:\.\d+)?$/.test(t)) return false;
     return Math.abs(Number(t) - answer) < 1e-6;
   }
@@ -202,6 +220,11 @@
     }
 
     function getProgress() {
+      const exact = document.getElementById('taskProgressText');
+      if (exact) {
+        const m = (exact.textContent || '').trim().match(/^(\d+)\s*\/\s*(\d+)$/);
+        if (m) return { done: Number(m[1]), total: Number(m[2]) };
+      }
       const els = document.querySelectorAll('div, span, p');
       for (const el of els) {
         if (panel.contains(el) || el.children.length > 0 || !isVisible(el)) continue;
@@ -212,6 +235,11 @@
     }
 
     function getQuestionNumber() {
+      const exact = document.getElementById('questionNumber');
+      if (exact) {
+        const m = (exact.textContent || '').trim().match(/(\d+)/);
+        if (m) return m[1];
+      }
       const els = document.querySelectorAll('div, span, p, h1, h2, h3, h4, label');
       for (const el of els) {
         if (panel.contains(el) || el.children.length > 0 || !isVisible(el)) continue;
@@ -221,28 +249,39 @@
       return '';
     }
 
-    function findQuestion() {
-      const els = document.querySelectorAll('div, span, p, h1, h2, h3, h4, strong, b');
-      const exprPattern = /^[(\d\s+\-*/×✕✖÷−–—%^.)xX]+=\s*\??$/;
+    function currentRound() {
+      const m = document.body.innerText.match(/\bQuestion\s*#?(\d+)\s+of\s+(\d+)\b/i);
+      if (!m || +m[1] < 1 || +m[1] > +m[2]) return null;
+      return { number: +m[1], total: +m[2] };
+    }
 
-      for (const el of els) {
-        if (panel.contains(el) || el.children.length > 0 || !isVisible(el)) continue;
+    function findQuestion() {
+      const nodes = document.querySelectorAll('#questionText, div, span, p, h1, h2, h3, h4, strong, b, output');
+      for (const el of nodes) {
+        if (panel.contains(el) || el.closest('button, [role="button"]')) continue;
         const raw = (el.textContent || '').trim();
         if (!raw || raw.length > 60) continue;
-        if (!exprPattern.test(raw)) continue;
-
+        if (/^\d+\s*\/\s*\d+$/.test(raw) && !currentRound() && el.id !== "questionText") continue;
         const expr = normalizeExpr(raw);
-        if (!/[+\-*/%^]/.test(expr)) continue;
-
-        return { raw, expr, el };
+        if (!/^[\d\s()+*/%^.\-]+$/.test(expr) ||
+            !/[\d)]\s*[+\-*/%^]\s*[-+(\d]/.test(expr)) continue;
+        if (isVisible(el)) return { raw, expr, el };
       }
       return null;
     }
 
     function findAnswerElement(answer, questionEl) {
+      // 1. Exact Mini App answer buttons (#optionsGrid .option-btn)
+      const exactBtns = document.querySelectorAll('#optionsGrid .option-btn');
+      for (const btn of exactBtns) {
+        if (btn.disabled || btn.getAttribute("aria-disabled") === "true" || !isVisible(btn)) continue;
+        if (isNumericMatch(btn.textContent, answer)) return btn;
+      }
+
+      // 2. Generic button fallback
       const buttons = document.querySelectorAll('button, [role="button"]');
       for (const btn of buttons) {
-        if (panel.contains(btn) || !isVisible(btn) || btn.disabled) continue;
+        if (panel.contains(btn) || !isVisible(btn) || btn.disabled || btn.getAttribute("aria-disabled") === "true") continue;
         if (isNumericMatch(btn.textContent, answer)) return btn;
       }
 
@@ -250,7 +289,7 @@
       let fallback = null;
       for (const el of allLeaves) {
         if (panel.contains(el) || el === questionEl || !isVisible(el)) continue;
-        if (el.children.length > 0) continue;
+        if (el.children.length > 0 || el.closest("button, [role=button], [aria-disabled=true]")) continue;
         if (!isNumericMatch(el.textContent, answer)) continue;
 
         const style = window.getComputedStyle(el);
@@ -270,9 +309,19 @@
     }
 
     function findStartTaskButton() {
+      const heading = (document.body.innerText || "").match(/Answer\s+(\d+)\s+in a row/i);
+      if (heading) TOTAL_QUESTIONS = Number(heading[1]);
+      const exact = document.getElementById('taskStartBtn');
+      if (exact && !exact.disabled && isVisible(exact) && /start\s*task/i.test(exact.textContent || '')) {
+        return exact;
+      }
       const els = document.querySelectorAll('button, [role="button"], div, span');
       for (const el of els) {
         if (panel.contains(el) || !isVisible(el) || el.children.length > 2) continue;
+        if (heading && /^Start$/i.test(el.textContent.trim())) {
+          const btn = el.closest('button, [role="button"]') || el;
+          if (!btn.disabled && btn.getAttribute("aria-disabled") !== "true") return btn;
+        }
         if (/^\s*[^\w\s]*\s*start\s*task\s*$/i.test(el.textContent || '')) {
           return el.closest('button, [role="button"]') || el;
         }
@@ -283,7 +332,10 @@
     function tick() {
       if (!enabled) return;
 
-      const prog = getProgress();
+      const round = currentRound();
+      if (round) TOTAL_QUESTIONS = round.total;
+      const prog = round ? null : getProgress();
+      if (prog && prog.total > 0) TOTAL_QUESTIONS = prog.total;
       if (prog && prog.total > 0 && prog.done >= prog.total) {
         if (!finished) {
           finished = true;
@@ -293,8 +345,9 @@
         return;
       }
 
-      const startBtn = findStartTaskButton();
+      const startBtn = round ? null : findStartTaskButton();
       if (startBtn) {
+        clearTimeout(pendingTimer);
         finished = false;
         lastKey = null;
         retriedForKey = false;
@@ -303,7 +356,7 @@
           smartClick(startBtn);
           setStatus('Auto-starting task...', '#3b82f6');
         } else if (!autoStart) {
-          setStatus('Ready — click Start Task', '#f5b942');
+          setStatus('Ready — click Start', '#f5b942');
         }
         return;
       }
@@ -311,11 +364,12 @@
       const q = findQuestion();
       if (!q) return;
 
-      const qNum = getQuestionNumber();
+      finished = false;
+      const qNum = round?.number || getQuestionNumber() || (prog ? prog.done + 1 : null);
       const key = `${qNum}|${q.expr}`;
 
       if (key === lastKey) {
-        if (!retriedForKey && Date.now() - lastClickAt > RETRY_AFTER_MS) {
+        if (!round && !retriedForKey && Date.now() - lastClickAt > RETRY_AFTER_MS) {
           const answer = evalMath(q.expr);
           const target = answer !== null ? findAnswerElement(answer, q.el) : null;
           if (target) {
@@ -349,14 +403,23 @@
       setStatus(`Q${qNum || '?'}/${TOTAL_QUESTIONS}: ${q.expr} = ${answer}`, '#3b82f6');
       pendingTimer = setTimeout(() => {
         if (!enabled || finished) return;
-        const liveTarget = findAnswerElement(answer, q.el) || target;
+        const live = findQuestion();
+        if (!live || live.expr !== q.expr || currentRound()?.number !== round?.number) {
+          lastKey = null;
+          return;
+        }
+        const liveTarget = findAnswerElement(answer, live.el);
+        if (!liveTarget) {
+          lastKey = null;
+          return;
+        }
         smartClick(liveTarget);
-        setStatus(`Q${qNum || '?'}/${TOTAL_QUESTIONS}: ${answer} ✓`, '#22c55e');
+        setStatus(`Q${qNum || '?'}/${TOTAL_QUESTIONS}: ${answer} submitted`, '#22c55e');
       }, CLICK_DELAY_MS);
     }
 
     const intervalId = setInterval(tick, POLL_MS);
-    setStatus(autoStart ? 'Ready — watching...' : 'Ready — click Start Task', '#f5b942');
+    setStatus(autoStart ? 'Ready — watching...' : 'Ready — click Start', '#f5b942');
 
     function cleanup() {
       clearInterval(intervalId);
